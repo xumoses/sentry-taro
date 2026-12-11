@@ -25,7 +25,8 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      // Vitest 5 resolves these globs from each selected project's root.
+      // Filtered test projects live under test/, outside the SDK source tree.
+      allowExternal: true,
       include: ['**/src/**/*.ts'],
       exclude: ['**/*.d.ts', '**/src/index.ts'],
       reportsDirectory: 'coverage',

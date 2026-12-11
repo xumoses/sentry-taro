@@ -3,7 +3,7 @@ const path = require('node:path');
 const { verifyVersions } = require('./release-config.cjs');
 
 try {
-  assert.equal(process.argv.length, 2, 'Usage: vp run release:check');
+  assert.equal(process.argv.length, 2, 'Usage: pnpm release:check');
   const config = verifyVersions(path.resolve(__dirname, '..'), process.env.RELEASE_TAG);
   console.log(`Verified ${config.name}@${config.version} (npm tag: ${config.tag})`);
 } catch (error) {

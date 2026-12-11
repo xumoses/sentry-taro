@@ -88,6 +88,7 @@ async function main() {
           private: true,
           packageManager: pkg.packageManager,
           dependencies: { [pkg.name]: `file:${tarball}` },
+          devDependencies: { typescript: '7.0.2' },
         },
         null,
         2,
@@ -130,7 +131,9 @@ async function main() {
       );
     }
     // TypeScript 7 exports package.json, but not its bin/tsc subpath.
-    const typescriptPackagePath = require.resolve('typescript/package.json');
+    const typescriptPackagePath = require.resolve('typescript/package.json', {
+      paths: [directory],
+    });
     const typescriptPackage = JSON.parse(fs.readFileSync(typescriptPackagePath, 'utf8'));
     const tscPath = path.resolve(path.dirname(typescriptPackagePath), typescriptPackage.bin.tsc);
     run(

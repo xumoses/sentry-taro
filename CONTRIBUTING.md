@@ -16,17 +16,13 @@ For feature requests, describe the use case and the current limitation first. Fo
 
 ## Local development
 
-Install the global Vite Plus CLI (`vp`) following the [official Vite Plus guide](https://viteplus.dev/guide/), then clone the repository and enter its root. The development Node.js version is defined by [`.node-version`](./.node-version) and the pnpm version by `packageManager` in [`package.json`](./package.json); Vite Plus and TypeScript are pinned there as well.
+From the repository root, select the Node.js version in [`.node-version`](./.node-version) and the pnpm version in `packageManager` in [`package.json`](./package.json). The frozen install provides the project-local Vite Plus CLI used by the package scripts.
 
 ```sh
-vp env install
-vp env current --json
-vp exec node --version
-vp exec pnpm --version
-vp install --frozen-lockfile
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
 ```
-
-Confirm the versions actually in use before running checks. If your existing Vite Plus uses `system_first`, the project's version declarations do not override system tools on `PATH`; the [development environment notes](./docs/implementation/phase-two.md#开发环境复现) (Chinese) describe a workaround scoped to the current process.
 
 Development tool versions differ from consumer requirements: consumer Node.js requirements are in `engines` in `package.json`, and the mini-program build target is in [`config/pack.ts`](./config/pack.ts). Dependency resolution and allowed install scripts are managed in [`pnpm-workspace.yaml`](./pnpm-workspace.yaml).
 
@@ -53,34 +49,33 @@ The website guides (`website/guide/` in Chinese and `website/en/guide/` in Engli
 
 ## Checking changes
 
-During development you can run `vp run test:sdk` or `vp run test:replay` depending on the scope. `vp run test:invariants` checks the long-term constraints listed in [AGENTS.md](./AGENTS.md); if it fails, revise the corresponding ADR first instead of changing the assertion. Release script tests run with `vp run test:release`. `vp run format` rewrites files, so review the diff before committing to avoid unrelated formatting changes.
+During development you can run `pnpm test:sdk` or `pnpm test:replay` depending on the scope. `pnpm test:invariants` checks the long-term constraints listed in [AGENTS.md](./AGENTS.md); if it fails, revise the corresponding ADR first instead of changing the assertion. Release script tests run with `pnpm test:release`. Run `pnpm check --fix` to apply formatting and automatic lint fixes, then review the diff.
 
 These commands match the checks in the [CI workflow](./.github/workflows/ci.yml):
 
 ```sh
-vp run release:check
-vp run test:release
-vp check
-vp run website:build
-vp run typecheck
-vp test run
-vp pm pack --pack-destination .artifacts
-vp run verify:bundles
-vp run verify:consumer --online
+pnpm release:check
+pnpm test:release
+pnpm check
+pnpm website:build
+pnpm test
+pnpm pack --pack-destination .artifacts
+pnpm verify:bundles
+pnpm verify:consumer --online
 ```
 
-`vp check` runs formatting and lint checks; type checking runs separately. Preview the website locally with `vp run website:dev` and build it with `vp run website:build`; the build fails on dead links. Pushes to `main` that touch the website, dependencies or Node.js version deploy it to Cloudflare Pages (`sentry-taro.pages.dev`) through the [website workflow](./.github/workflows/docs.yml); the job needs the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable in the `cloudflare-pages` environment. Documentation-only changes can focus on formatting, links and example accuracy; changes to code, dependencies or release artifacts should pass the full checks.
+`pnpm check` runs Vite Plus formatting, lint and type checks. Files under `src/sdk/` use that directory’s stricter `tsconfig.json`. The declaration build uses the compiler bundled with `vp pack`. The isolated consumer installs TypeScript to verify the published declarations. Preview the website locally with `pnpm website:dev` and build it with `pnpm website:build`; the build fails on dead links. Pushes to `main` that touch the website, dependencies or Node.js version deploy it to Cloudflare Pages (`sentry-taro.pages.dev`) through the [website workflow](./.github/workflows/docs.yml); the job needs the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable in the `cloudflare-pages` environment. Documentation-only changes can focus on formatting, links and example accuracy; changes to code, dependencies or release artifacts should pass the full checks.
 
 ### Build and tarball verification
 
-| Command                                    | Purpose                                                                                                          |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `vp pack`                                  | Builds the library's main entry and subpaths; does not produce every release asset                               |
-| `vp run build`                             | Full build of the main package, standalone Worker, devtools and type declarations                                |
-| `vp run verify:package`                    | Checks entries, declarations, sourcemaps, Worker and license notices of an existing build                        |
-| `vp pm pack --pack-destination .artifacts` | Runs `prepack` through pnpm, rebuilding and verifying before creating a local tarball                            |
-| `vp run verify:bundles`                    | Checks synthetic consumers' production bundles, on-demand Replay and Worker isolation                            |
-| `vp run verify:consumer --online`          | Installs the tarball and checks strict types and SDK runtime behavior in a temporary consumer without React/Taro |
+| Command                                   | Purpose                                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pnpm build:main`                         | Builds the library's main entry and subpaths; does not produce every release asset                               |
+| `pnpm build`                              | Full build of the main package, standalone Worker, devtools and type declarations                                |
+| `pnpm verify:package`                     | Checks entries, declarations, sourcemaps, Worker and license notices of an existing build                        |
+| `pnpm pack --pack-destination .artifacts` | Runs `prepack` through pnpm, rebuilding and verifying before creating a local tarball                            |
+| `pnpm verify:bundles`                     | Checks synthetic consumers' production bundles, on-demand Replay and Worker isolation                            |
+| `pnpm verify:consumer --online`           | Installs the tarball and checks strict types and SDK runtime behavior in a temporary consumer without React/Taro |
 
 `verify:consumer` uses the tarball in `.artifacts` matching the root package version by default, and also accepts a `.tgz` path. The script runs offline by default and can omit `--online` when the cache is complete; use `--online` in a fresh environment to fetch public npm dependencies. None of these commands publish the package.
 

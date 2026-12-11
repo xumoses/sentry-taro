@@ -4,7 +4,7 @@
 
 ## 已明确的方向
 
-- 第二阶段首先统一到 Vite Plus，由 `vp` 管理开发工具链及项目使用的 Node.js、pnpm，采用最新正式版本并固定可复现的版本组合。
+- 第二阶段首先统一到 Vite Plus，通过 pnpm 脚本调用项目内的 Vite Plus，采用最新正式版本并固定可复现的版本组合。
 - 公共 API 和内部功能以官方 Sentry 的设计及行为为参照。
 - 利用 Taro runtime 的模拟 DOM 状态实现 Replay，同时正视微信小程序的平台差异和包尺寸约束。
 - 工具链的最新版本与 Sentry 运行时的版本策略分别管理：Sentry 选择目标服务官方支持的大版本内最新稳定版；先宏观确定平台边界，避免反复逐项争论是否模拟浏览器。
@@ -115,7 +115,7 @@ flowchart LR
 | Node.js   | 采用 Current 26.12.0；最新 LTS 为 24.22.0，二者均满足本版 Vite Plus 要求                                   |
 | pnpm      | 最新已发布稳定版 12.13.0，精确版本元数据可读取；本轮 registry 的 `latest` 标签仍返回 12.11.2，需要显式锁定 |
 
-本项目发布 SDK，优先使用 `vp pack` 对应的库构建能力统一产物和声明，测试使用 `vp test`，lint/format 使用 `vp check` 等入口。`vp pack` 构建库与生成 npm tarball 是两个步骤。Node/pnpm 由 `vp` 管理，不因此自动抬高消费者 Node 要求或小程序输出语法目标。
+本项目发布 SDK，优先使用 `vp pack` 对应的库构建能力统一产物和声明，测试使用 `vp test`，lint/format 使用 `vp check` 等入口。`vp pack` 构建库与生成 npm tarball 是两个步骤。开发用 Node.js 和 pnpm 分别按 `.node-version` 和 `packageManager` 选择，消费者 Node 要求和小程序输出语法目标单独维护。
 
 迁移需保留现有测试意图、声明和消费者验证，替换 Jest/ts-jest、ESLint 及分散的构建配置。CJS、ESM 和独立 Worker 的兼容检查保留；UMD 检查随已确认的产物移除决策调整。第一阶段报告的 959 项测试属于历史基线，新工具链的检查结果单独记录在[第二阶段进度](./implementation/phase-two.md)。
 

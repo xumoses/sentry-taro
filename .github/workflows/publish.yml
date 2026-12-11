@@ -25,22 +25,23 @@ jobs:
           persist-credentials: false
       - name: Require a release commit merged into main
         run: git merge-base --is-ancestor HEAD origin/main
-      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          version-file: package.json
           node-version-file: .node-version
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
           cache: false
-          run-install: false
       - name: Pin the npm CLI used for release metadata and OIDC
         run: npm install --global npm@11.20.0 --ignore-scripts
       - name: Verify Git tag and all version sources
-        run: vp run release:check
+        run: node scripts/release-check.cjs
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-      - run: vp install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - name: Validate and pack once
         id: candidate
-        run: vp run release:prepare
+        run: pnpm release:prepare
         env:
           RELEASE_TAG: ${{ github.ref_name }}
       - name: Retain the exact candidate for review and publication

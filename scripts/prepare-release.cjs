@@ -24,7 +24,7 @@ async function main() {
   const args = process.argv.slice(2);
   assert.ok(
     args.length === 0 || (args.length === 1 && args[0] === '--offline'),
-    'Usage: vp run release:prepare [--offline]',
+    'Usage: pnpm release:prepare [--offline]',
   );
   const offline = args[0] === '--offline';
   const node = fs.readFileSync(path.join(root, '.node-version'), 'utf8').trim();
@@ -51,19 +51,18 @@ async function main() {
     }
   }
 
-  run('vp', ['check']);
-  run('vp', ['run', 'typecheck']);
-  run('vp', ['test', 'run']);
-  run('vp', ['run', 'test:release']);
+  run('pnpm', ['check']);
+  run('pnpm', ['test']);
+  run('pnpm', ['test:release']);
 
   // A new directory preserves earlier candidates and their acceptance evidence.
   const releases = path.join(root, '.artifacts', 'releases');
   fs.mkdirSync(releases, { recursive: true });
   const directory = fs.mkdtempSync(path.join(releases, `${pkg.version}-`));
-  run('vp', ['pm', 'pack', '--pack-destination', directory]);
+  run('pnpm', ['pack', '--pack-destination', directory]);
   const filename = `${pkg.name.replace(/^@/, '').replace('/', '-')}-${pkg.version}.tgz`;
   const tarball = path.join(directory, filename);
-  run('vp', ['run', 'verify:bundles']);
+  run('pnpm', ['verify:bundles']);
   run(process.execPath, [
     path.join(__dirname, 'verify-consumer.cjs'),
     tarball,
@@ -123,7 +122,6 @@ async function main() {
     checks: [
       'versions',
       'check',
-      'typecheck',
       'test',
       'test:release',
       'prepack',

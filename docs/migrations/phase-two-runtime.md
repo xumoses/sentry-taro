@@ -136,4 +136,4 @@ await Sentry.flush(2000);
 
 优先消费 ESM，保留自包含 CJS；UMD 已移除。ESM 将 `fflate/browser` 保留为精确声明的运行时依赖边界，使消费者能够使用 fflate 的官方副作用声明裁剪压缩器；CJS 与独立 Worker 将它内置。core 仍内置于根运行时，避免 recorder/client 分裂。安装锁文件需随新增 runtime dependency 更新。
 
-`vp run verify:bundles` 使用相同 Vite Plus 生产构建比较 errors-only、errors + Replay、errors + Replay + Worker，检查实际输出的源映射片段并记录原始字节。结果保存在忽略的 `.artifacts/consumer-bundles/report.json`，不使用整个 sourcemap 的 `sourcesContent` 列表冒充实际模块贡献。该合成验证证明模块裁剪边界，不代表宿主小程序主包/分包或上传包一定满足平台限制；生产宿主仍需测量。
+`pnpm verify:bundles` 使用相同 Vite Plus 生产构建比较 errors-only、errors + Replay、errors + Replay + Worker，检查实际输出的源映射片段并记录原始字节。结果保存在忽略的 `.artifacts/consumer-bundles/report.json`，不使用整个 sourcemap 的 `sourcesContent` 列表冒充实际模块贡献。该合成验证证明模块裁剪边界，不代表宿主小程序主包/分包或上传包一定满足平台限制；生产宿主仍需测量。

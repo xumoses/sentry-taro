@@ -82,7 +82,7 @@
 
 ## 每阶段通用门槛
 
-- 本地：`vp check`、`vp run typecheck`、`vp test run`、`vp pm pack`、`vp run verify:bundles`、`vp run verify:consumer --online` 全部通过；现有测试不得删除，除非对应代码随范围裁剪一并删除。
+- 在本地按顺序运行[贡献指南中的 CI 检查](../../CONTRIBUTING.md#checking-changes)，确保全部通过。现有测试不得删除，除非对应代码随范围裁剪一并删除。
 - 电脑微信：真实错误接收、Replay 与错误双向关联、实际 Playback；记录微信版本、基础库版本和候选包校验值。
 - 体积：记录主入口产物大小和首个验证项目的主包大小。
 - 公开信息边界遵循[统一包合并方案](./package-merge.md#公开信息边界)；验证项目的原始证据留在非公开环境。

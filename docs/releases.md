@@ -32,7 +32,7 @@
 显式指定下一个版本，例如：
 
 ```sh
-vp run release:version 0.1.0-beta.6
+pnpm release:version 0.1.0-beta.6
 ```
 
 命令同步根 `package.json` 的版本、SDK 的 `SDK_VERSION`（`src/sdk/version.ts`）和根包 `publishConfig.tag`。支持稳定版本及 `alpha.N`、`beta.N`、`rc.N` 预发布版本。它不自动提交、不创建或推送 Git tag，也不发布包。
@@ -44,21 +44,19 @@ vp run release:version 0.1.0-beta.6
 先完成冻结依赖安装，并确认实际执行的是项目固定的 Node.js `26.12.0` 和 pnpm `12.13.0`：
 
 ```sh
-vp env install
-vp env current --json
-vp exec node --version
-vp exec pnpm --version
-vp install --frozen-lockfile
-vp run release:prepare
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm release:prepare
 ```
 
-若 Vite Plus 使用 `system_first`，项目声明不一定覆盖 PATH 中的系统工具。按[开发环境复现说明](./implementation/phase-two.md#开发环境复现)切换当前进程的工具选择，再执行以上命令。准备脚本会验证实际 Node.js 和 pnpm 版本，不以 manifest 声明代替运行结果。
+准备脚本会核对实际运行的 Node.js 和 pnpm 版本；项目脚本通过本地开发依赖调用 Vite Plus。
 
-`release:prepare` 默认检查 registry 中的目标版本是否已发布，并进行在线隔离消费；依赖缓存完整时，可运行 `vp run release:prepare --offline`。离线模式使用缓存安装消费者依赖，跳过 registry 版本预检，并给 npm dry-run 加上 `--offline`；其余本地校验保持不变。清单会明确记录 registry 未检查，真正发布前仍须在线确认目标版本可用。准备顺序为：
+`release:prepare` 默认检查 registry 中的目标版本是否已发布，并进行在线隔离消费；依赖缓存完整时，可运行 `pnpm release:prepare --offline`。离线模式使用缓存安装消费者依赖，跳过 registry 版本预检，并给 npm dry-run 加上 `--offline`；其余本地校验保持不变。清单会明确记录 registry 未检查，真正发布前仍须在线确认目标版本可用。准备顺序为：
 
 1. 检查工具版本、统一版本号与发布渠道。
 2. 执行格式与静态检查、类型检查和完整测试。
-3. 通过 `vp pm pack` 调用 `prepack`，重新构建并验证 exports、类型、sourcemap、许可证和独立 Worker。
+3. 通过 `pnpm pack` 调用 `prepack`，重新构建并验证 exports、类型、sourcemap、许可证和独立 Worker。
 4. 执行消费者 bundle 检查及 tarball 隔离安装、严格类型和运行时检查。
 5. 对确切 tarball 执行 `npm publish --dry-run --ignore-scripts`，检查拟发布内容；不向 registry 发布。
 

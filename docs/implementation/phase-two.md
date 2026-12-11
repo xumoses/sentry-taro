@@ -20,42 +20,13 @@
 | `vp pack` 库构建与产物格式 | 本地通过           | ESM/CJS、独立 Worker、声明、map、通知及 tarball 隔离消费者检查                                                  |
 | CI 入口统一                | 远端发布工作流通过 | `0.1.0-beta.5` 的准备与发布 job 成功；见[Swiper 与共享分包映射修复版本发布](#swiper-与共享分包映射修复版本发布) |
 
-CI 使用 [`voidzero-dev/setup-vp@v1.21.2`](https://github.com/voidzero-dev/setup-vp/tree/v1.21.2) 管理环境，固定 action 版本并读取项目的 Vite Plus 和 Node.js 声明。`vp pack` 构建库；`vp pm pack` 通过项目包管理器运行 `prepack` 并生成 npm tarball，两者不是同一操作。
+本阶段验收时，CI 使用 [`voidzero-dev/setup-vp@v1.21.2`](https://github.com/voidzero-dev/setup-vp/tree/v1.21.2) 管理环境，固定 action 版本并读取项目的 Vite Plus 和 Node.js 声明。`vp pack` 构建库；`vp pm pack` 通过项目包管理器运行 `prepack` 并生成 npm tarball，两者不是同一操作。
 
 ## 开发环境复现
 
-先通过 `vp env install` 安装项目声明的 Node.js 和 pnpm，再检查实际执行环境：
+当前开发环境按[贡献指南](../../CONTRIBUTING.md#local-development)准备 Node.js 和 pnpm。冻结安装后，项目脚本使用本地 Vite Plus。下文的历史验证记录保留当时的工具和命令。
 
-```sh
-vp env current --json
-vp exec node --version
-vp exec pnpm --version
-```
-
-预期分别为 Node.js `26.12.0` 和 pnpm `12.13.0`。不能仅用 `vp --version` 的项目版本摘要代替执行检查。官方的 [system-first 模式](https://viteplus.dev/guide/env#environment-modes)优先使用 PATH 中的系统工具；`vp env use` 和版本覆盖变量不会切换这个模式。`vp env on` 会保存管理偏好，因此本项目不要求开发者为一次迁移改变其他项目的全局设置。
-
-在已有 system-first 安装上，可按 `vp env doctor` 显示的 **Data dir** 找到已安装的真实工具目录，仅在子 shell 中前置 PATH。以下是 macOS/Linux 旧版单目录布局的已验证示例；若 Data dir 不同，将 `sentry_taro_vp_data` 改为其实际绝对路径。此处使用普通进程环境选择工具，不是 Vite Plus 的项目模式配置。
-
-```sh
-(
-  sentry_taro_vp_data="$HOME/.vite-plus"
-  export PATH="$sentry_taro_vp_data/js_runtime/node/26.12.0/bin:$sentry_taro_vp_data/package_manager/pnpm/12.13.0/pnpm/bin:$PATH"
-  vp env current --json
-  vp exec node --version
-  vp exec pnpm --version
-  vp install --frozen-lockfile
-  vp check
-  vp run typecheck
-  vp test run
-  vp pm pack --pack-destination .artifacts
-  vp run verify:bundles
-  vp run verify:consumer --online
-)
-```
-
-全新 GitHub hosted runner 上，`setup-vp` 默认启用托管环境，CI 不使用本机路径。官方也提供 [`VP_HOME`](https://viteplus.dev/guide/global-cli#vp-home) 隔离安装目录的能力；本次本地验证复用已安装工具，没有新建独立安装或修改全局模式。
-
-pnpm 12 的发布冷却期涵盖传递依赖。项目明确设置 `minimumReleaseAge: 1440` 和 `minimumReleaseAgeStrict: true`，仅以精确 `包名@版本` 记录本轮 Vite Plus `1.2.0` 整套产物的例外，不为整个平台 scope 或其他传递依赖豁免。精确允许既有 `@swc/core@1.3.96` 与 `esbuild@0.21.5` 的安装脚本验证平台二进制；它们已正常完成。提交锁文件后用 `vp install --frozen-lockfile` 检查。配置含义见 [pnpm 依赖解析设置](https://pnpm.io/settings/dependency-resolution#minimumreleaseage)。
+pnpm 12 的发布冷却期涵盖传递依赖。项目明确设置 `minimumReleaseAge: 1440` 和 `minimumReleaseAgeStrict: true`，仅以精确 `包名@版本` 记录本轮 Vite Plus `1.2.0` 整套产物的例外，不为整个平台 scope 或其他传递依赖豁免。精确允许既有 `@swc/core@1.3.96` 与 `esbuild@0.21.5` 的安装脚本验证平台二进制；它们已正常完成。提交锁文件后用 `pnpm install --frozen-lockfile` 检查。配置含义见 [pnpm 依赖解析设置](https://pnpm.io/settings/dependency-resolution#minimumreleaseage)。
 
 ## 工具链阶段的历史验证
 

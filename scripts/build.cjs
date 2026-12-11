@@ -11,7 +11,7 @@ function run(command, args) {
 
 // Only the main pass clears root/dist. Other passes write to isolated output
 // directories, then copy their assets without deleting existing entrypoints.
-run('vp', ['run', 'build:main']);
+run('pnpm', ['build:main']);
 run(process.execPath, [join(root, 'scripts/build-worker.cjs')]);
 for (const [replayDist, destination] of [
   [join(root, '.build/adapters'), join(root, 'dist')],
@@ -44,7 +44,7 @@ cpSync(
   join(root, 'dist/taro-plugin/THIRD_PARTY_NOTICES'),
 );
 cpSync(join(root, 'devtools'), join(root, 'dist/devtools'), { recursive: true });
-run('vp', ['run', 'build:types']);
+run('pnpm', ['build:types']);
 
 // WeChat's npm packing copies a package's "miniprogram" directory verbatim, maps
 // included, while a "main" file is wrapped in a module header that keeps an inner
