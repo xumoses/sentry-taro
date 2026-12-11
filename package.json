@@ -104,7 +104,7 @@
   },
   "dependencies": {
     "@sentry/core": "10.76.2",
-    "fflate": "0.8.3"
+    "fflate": "0.8.4"
   },
   "peerDependencies": {
     "@sentry/cli": "^3.6.2",
@@ -127,28 +127,27 @@
     }
   },
   "devDependencies": {
-    "@fontsource-variable/roboto-mono": "5.3.0",
-    "@fontsource-variable/rubik": "5.3.0",
+    "@fontsource-variable/roboto-mono": "5.3.1",
+    "@fontsource-variable/rubik": "5.3.1",
     "@jridgewell/trace-mapping": "0.3.31",
     "@sentry/cli": "3.6.2",
-    "@tarojs/runtime": "4.2.0",
-    "@tarojs/taro": "4.2.0",
-    "@types/adm-zip": "0.5.7",
-    "@types/node": "26.6.5",
-    "@types/picomatch": "4.0.2",
-    "@types/react": "18.3.31",
+    "@tarojs/runtime": "4.2.1",
+    "@tarojs/taro": "4.2.1",
+    "@types/node": "26.6.11",
+    "@types/picomatch": "4.0.3",
+    "@types/react": "18.3.32",
     "@vitest/coverage-v8": "5.1.2",
     "acorn": "8.19.0",
-    "adm-zip": "0.6.0",
-    "miniprogram-ci": "2.1.31",
-    "picomatch": "4.0.3",
-    "postcss": "8.5.30",
-    "postcss-selector-parser": "7.1.1",
+    "adm-zip": "0.6.1",
+    "miniprogram-ci": "2.1.48",
+    "picomatch": "4.0.7",
+    "postcss": "8.5.34",
+    "postcss-selector-parser": "7.2.1",
     "postcss-value-parser": "4.2.0",
     "react": "18.3.1",
     "vite-plus": "1.10.0",
     "vitepress": "2.0.0-alpha.20",
-    "webpack-sources": "3.3.3",
-    "wrangler": "4.131.1"
+    "webpack-sources": "3.7.1",
+    "wrangler": "4.172.1"
   }
 }

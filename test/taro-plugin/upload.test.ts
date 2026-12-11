@@ -506,7 +506,9 @@ describe('final WeChat source-map upload', () => {
     zip.addFile('placeholder.map', Buffer.from(MAP));
     zip.getEntry('placeholder.map')!.entryName = '__APP__/app-service.js.map';
     zip.writeZip(archive);
-    await expect(uploadSourceMaps(options(archive))).rejects.toThrow('Duplicate path');
+    await expect(uploadSourceMaps(options(archive))).rejects.toThrow(
+      'Duplicate entry name "__APP__/app-service.js.map"',
+    );
     expect(mocked.constructor).not.toHaveBeenCalled();
   });
 

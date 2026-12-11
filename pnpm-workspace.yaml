@@ -8,11 +8,11 @@ allowBuilds:
   # The optional platform package already supplies the CLI binary; skip the CDN fallback installer.
   '@sentry/cli@3.6.2': false
   # Wrangler (website deployment only) validates its platform binaries.
-  esbuild@0.28.1: true
-  workerd@1.20260911.1: true
+  esbuild@0.28.2: true
+  workerd@1.20261207.1: true
   # miniprogram-ci (WeChat npm packing regression only) needs none of its install scripts.
   '@parcel/watcher@2.6.0': false
-  '@swc/core@1.4.14': false
+  '@swc/core@1.15.33': false
   core-js@2.6.12: false
   less@4.5.1: false
   protobufjs@6.11.6: false
